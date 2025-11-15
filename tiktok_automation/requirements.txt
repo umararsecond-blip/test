@@ -1,0 +1,39 @@
+# ═══════════════════════════════════════════════════════════════════════════
+# TikTok Automation System - Dependencies
+# ═══════════════════════════════════════════════════════════════════════════
+
+# Web Framework
+Flask==3.0.0
+flask-socketio==5.3.5
+python-socketio==5.10.0
+
+# WebSocket Server
+eventlet==0.33.3
+
+# Database
+# (SQLite is built into Python - no additional package needed)
+
+# HTTP Requests
+requests==2.31.0
+
+# Data Processing
+pandas==2.1.4
+
+# Utilities
+python-dateutil==2.8.2
+pytz==2023.3
+
+# ADB (Android Debug Bridge)
+# Note: ADB must be installed on the system separately
+# Install via: sudo apt-get install android-tools-adb (Linux)
+# Or download from: https://developer.android.com/studio/releases/platform-tools
+
+# Optional: For advanced image processing (if implementing verification)
+# Pillow==10.1.0
+# opencv-python==4.8.1.78
+
+# Optional: For OCR text recognition (if implementing verification)
+# pytesseract==0.3.10
+
+# Development Tools
+colorama==0.4.6

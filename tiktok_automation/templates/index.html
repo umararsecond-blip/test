@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Automation - Premium Dashboard</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+</head>
+<body>
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- NAVIGATION BAR - Apple Style -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <nav class="navbar">
+        <div class="nav-content">
+            <div class="nav-left">
+                <div class="logo">
+                    <svg class="logo-icon" width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <path d="M16 28C22.6274 28 28 22.6274 28 16C28 9.37258 22.6274 4 16 4C9.37258 4 4 9.37258 4 16C4 22.6274 9.37258 28 16 28Z" fill="url(#gradient1)"/>
+                        <path d="M16 12L19 20H13L16 12Z" fill="white"/>
+                        <defs>
+                            <linearGradient id="gradient1" x1="4" y1="4" x2="28" y2="28">
+                                <stop offset="0%" stop-color="#0A84FF"/>
+                                <stop offset="100%" stop-color="#30D158"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <span class="logo-text">TikTok Automation</span>
+                </div>
+            </div>
+            <div class="nav-center">
+                <div class="status-pill" id="system-status">
+                    <span class="status-dot pulse"></span>
+                    <span class="status-text">Running</span>
+                </div>
+            </div>
+            <div class="nav-right">
+                <button class="icon-button" id="refresh-btn" title="Refresh">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M4 10C4 6.68629 6.68629 4 10 4C11.8465 4 13.5088 4.79425 14.6568 6.05025L12 8H18V2L15.6964 4.30359C14.1427 2.86142 12.1619 2 10 2C5.58172 2 2 5.58172 2 10H4Z"/>
+                        <path d="M16 10C16 13.3137 13.3137 16 10 16C8.15353 16 6.49118 15.2057 5.34315 13.9497L8 12H2V18L4.30359 15.6964C5.85732 17.1386 7.83813 18 10 18C14.4183 18 18 14.4183 18 10H16Z"/>
+                    </svg>
+                </button>
+                <button class="icon-button" id="settings-btn" title="Settings">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M10 6C7.79086 6 6 7.79086 6 10C6 12.2091 7.79086 14 10 14C12.2091 14 14 12.2091 14 10C14 7.79086 12.2091 6 10 6Z"/>
+                        <path fill-rule="evenodd" d="M9 2C8.44772 2 8 2.44772 8 3V3.5C6.96447 3.5 6.04183 4.22162 5.69736 5.19098L5.36861 6.08639C5.13444 6.76991 4.53857 7.25 3.82361 7.25H3C2.44772 7.25 2 7.69772 2 8.25V11.75C2 12.3023 2.44772 12.75 3 12.75H3.82361C4.53857 12.75 5.13444 13.2301 5.36861 13.9136L5.69736 14.809C6.04183 15.7784 6.96447 16.5 8 16.5V17C8 17.5523 8.44772 18 9 18H11C11.5523 18 12 17.5523 12 17V16.5C13.0355 16.5 13.9582 15.7784 14.3026 14.809L14.6314 13.9136C14.8656 13.2301 15.4614 12.75 16.1764 12.75H17C17.5523 12.75 18 12.3023 18 11.75V8.25C18 7.69772 17.5523 7.25 17 7.25H16.1764C15.4614 7.25 14.8656 6.76991 14.6314 6.08639L14.3026 5.19098C13.9582 4.22162 13.0355 3.5 12 3.5V3C12 2.44772 11.5523 2 11 2H9Z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- HERO STATS SECTION - Large Beautiful Numbers -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <section class="hero-stats">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card glass-card animate-fade-in">
+                    <div class="stat-icon success">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                            <path d="M5 13L9 17L19 7"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Uploads Today</p>
+                        <h2 class="stat-number" id="uploads-today">0</h2>
+                        <p class="stat-sub" id="uploads-total">of 0 total</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="uploads-progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card glass-card animate-fade-in" style="animation-delay: 0.1s">
+                    <div class="stat-icon success">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                            <path d="M9 12L11 14L15 10M21 12C21 16.9706 16.9706 21 12 21C7.02944 21 3 16.9706 3 12C3 7.02944 7.02944 3 12 3C16.9706 3 21 7.02944 21 12Z"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Success Rate</p>
+                        <h2 class="stat-number" id="success-rate">0%</h2>
+                        <p class="stat-sub success-text" id="success-change">—</p>
+                    </div>
+                </div>
+
+                <div class="stat-card glass-card animate-fade-in" style="animation-delay: 0.2s">
+                    <div class="stat-icon primary">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                            <rect x="5" y="2" width="14" height="20" rx="2"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Active Devices</p>
+                        <h2 class="stat-number" id="active-devices">0</h2>
+                        <p class="stat-sub" id="total-devices">of 0 connected</p>
+                    </div>
+                </div>
+
+                <div class="stat-card glass-card animate-fade-in" style="animation-delay: 0.3s">
+                    <div class="stat-icon primary">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="white">
+                            <circle cx="12" cy="8" r="4"/>
+                            <path d="M6 21V19C6 16.7909 7.79086 15 10 15H14C16.2091 15 18 16.7909 18 19V21"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Active Accounts</p>
+                        <h2 class="stat-number" id="active-accounts">0</h2>
+                        <p class="stat-sub" id="total-accounts">of 0 accounts</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- QUICK ACTIONS - Floating Buttons -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <section class="quick-actions">
+        <div class="container">
+            <div class="action-buttons">
+                <button class="btn-primary" id="start-all">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M3 2L13 8L3 14V2Z"/>
+                    </svg>
+                    <span>Start All</span>
+                </button>
+                <button class="btn-secondary" id="pause-all">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <rect x="3" y="2" width="4" height="12"/>
+                        <rect x="9" y="2" width="4" height="12"/>
+                    </svg>
+                    <span>Pause All</span>
+                </button>
+                <button class="btn-secondary" id="export-stats">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor">
+                        <path d="M8 2V10M8 10L11 7M8 10L5 7"/>
+                        <path d="M2 12V13C2 13.5523 2.44772 14 3 14H13C13.5523 14 14 13.5523 14 13V12"/>
+                    </svg>
+                    <span>Export</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- DEVICES SECTION - Beautiful Cards -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <section class="devices-section">
+        <div class="container">
+            <div class="section-header">
+                <h3 class="section-title">Devices</h3>
+                <p class="section-subtitle" id="devices-subtitle">Loading...</p>
+            </div>
+
+            <div class="devices-grid" id="devices-grid">
+                <!-- Device cards will be generated by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- LIVE UPLOADS - Animated Progress -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <section class="live-uploads-section">
+        <div class="container">
+            <div class="section-header">
+                <h3 class="section-title">Live Uploads</h3>
+                <p class="section-subtitle" id="uploads-subtitle">No active uploads</p>
+            </div>
+
+            <div class="uploads-list" id="live-uploads">
+                <div class="empty-state">
+                    <svg width="64" height="64" viewBox="0 0 64 64" fill="none">
+                        <circle cx="32" cy="32" r="30" stroke="currentColor" stroke-width="2" opacity="0.3"/>
+                        <path d="M32 20V44M20 32H44" stroke="currentColor" stroke-width="2"/>
+                    </svg>
+                    <p>No active uploads</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- ACCOUNTS - Elegant Table -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <section class="accounts-section">
+        <div class="container">
+            <div class="section-header">
+                <h3 class="section-title">Accounts</h3>
+                <div class="header-actions">
+                    <input type="text" class="search-input" id="account-search" placeholder="Search accounts...">
+                    <select class="filter-select" id="account-filter">
+                        <option value="">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="idle">Idle</option>
+                        <option value="error">Error</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="accounts-table glass-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Account</th>
+                            <th>Device</th>
+                            <th>Status</th>
+                            <th>Today</th>
+                            <th>Total</th>
+                            <th>Last Upload</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="accounts-tbody">
+                        <!-- Account rows will be generated by JavaScript -->
+                    </tbody>
+                </table>
+            </div>
+
+            <!-- Pagination -->
+            <div class="pagination" id="accounts-pagination">
+                <!-- Pagination buttons will be generated by JavaScript -->
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <!-- ANALYTICS - Beautiful Charts -->
+    <!-- ═══════════════════════════════════════════════════════════════════ -->
+    <section class="analytics-section">
+        <div class="container">
+            <div class="section-header">
+                <h3 class="section-title">Analytics</h3>
+                <div class="time-filter">
+                    <button class="time-btn" data-period="1">Day</button>
+                    <button class="time-btn active" data-period="7">Week</button>
+                    <button class="time-btn" data-period="30">Month</button>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card glass-card">
+                    <h4 class="chart-title">Upload Trends</h4>
+                    <canvas id="upload-chart"></canvas>
+                </div>
+
+                <div class="chart-card glass-card">
+                    <h4 class="chart-title">Success Rate</h4>
+                    <canvas id="success-chart"></canvas>
+                </div>
+
+                <div class="chart-card glass-card full-width">
+                    <h4 class="chart-title">Device Performance</h4>
+                    <canvas id="device-chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Toast Notifications -->
+    <div id="toast-container"></div>
+
+    <!-- Loading Overlay -->
+    <div id="loading-overlay" class="loading-overlay">
+        <div class="spinner-large"></div>
+    </div>
+
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
