@@ -1,0 +1,21 @@
+# TikTok Automation System - Python Dependencies
+
+# Web Framework
+Flask==3.0.0
+flask-socketio==5.3.5
+flask-cors==4.0.0
+
+# WebSocket & Real-time Communication
+python-socketio==5.10.0
+eventlet==0.33.3
+
+# Database
+# (Using built-in sqlite3)
+
+# Utilities
+python-dotenv==1.0.0
+
+# Note: ADB (Android Debug Bridge) must be installed separately on your system
+# - Windows: Download Android SDK Platform Tools
+# - macOS: brew install android-platform-tools
+# - Linux: sudo apt-get install android-tools-adb

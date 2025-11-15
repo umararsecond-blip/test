@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TikTok Automation | Dashboard</title>
+    <link rel="stylesheet" href="/static/css/dashboard.css">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0"></script>
+</head>
+<body>
+    <!-- NAVIGATION BAR -->
+    <nav class="navbar">
+        <div class="nav-content">
+            <div class="nav-left">
+                <div class="logo">
+                    <svg class="logo-icon" width="32" height="32" viewBox="0 0 32 32" fill="none">
+                        <path d="M16 2L4 8v12c0 7.5 12 10 12 10s12-2.5 12-10V8L16 2z" fill="url(#logoGradient)"/>
+                        <defs>
+                            <linearGradient id="logoGradient" x1="4" y1="2" x2="28" y2="30">
+                                <stop offset="0%" stop-color="#0A84FF"/>
+                                <stop offset="100%" stop-color="#30D158"/>
+                            </linearGradient>
+                        </defs>
+                    </svg>
+                    <span class="logo-text">TikTok Automation</span>
+                </div>
+            </div>
+            <div class="nav-center">
+                <div class="status-pill" id="system-status-pill">
+                    <span class="status-dot pulse"></span>
+                    <span class="status-text">Running</span>
+                </div>
+            </div>
+            <div class="nav-right">
+                <button class="icon-button" id="refresh-btn" title="Refresh">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+                        <path d="M3 10a7 7 0 0112.3-4.6M17 10a7 7 0 01-12.3 4.6M3 4v6h6M17 16v-6h-6" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </button>
+                <button class="icon-button" id="settings-btn" title="Settings">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+                        <circle cx="10" cy="10" r="3" stroke-width="2"/>
+                        <path d="M10 1v3M10 16v3M19 10h-3M4 10H1M16.2 3.8l-2.1 2.1M5.9 14.1l-2.1 2.1M16.2 16.2l-2.1-2.1M5.9 5.9L3.8 3.8" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- HERO STATS SECTION -->
+    <section class="hero-stats">
+        <div class="container">
+            <div class="stats-grid">
+                <div class="stat-card glass-card animate-fade-in">
+                    <div class="stat-icon success">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white">
+                            <path d="M7 17L12 22L17 17M17 7L12 2L7 7M12 22V2" stroke-width="2.5" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Uploads Today</p>
+                        <h2 class="stat-number" id="uploads-today">0</h2>
+                        <p class="stat-sub" id="uploads-target">of 400 total</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="uploads-progress" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="stat-card glass-card animate-fade-in" style="animation-delay: 0.1s">
+                    <div class="stat-icon success">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white">
+                            <path d="M5 13l4 4L19 7" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Success Rate</p>
+                        <h2 class="stat-number" id="success-rate">0%</h2>
+                        <p class="stat-sub success-text" id="success-trend">—</p>
+                    </div>
+                </div>
+
+                <div class="stat-card glass-card animate-fade-in" style="animation-delay: 0.2s">
+                    <div class="stat-icon primary">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white">
+                            <rect x="5" y="2" width="14" height="20" rx="2" stroke-width="2"/>
+                            <line x1="12" y1="18" x2="12" y2="18" stroke-width="3" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Active Devices</p>
+                        <h2 class="stat-number" id="active-devices">0</h2>
+                        <p class="stat-sub" id="total-devices">of 10 connected</p>
+                    </div>
+                </div>
+
+                <div class="stat-card glass-card animate-fade-in" style="animation-delay: 0.3s">
+                    <div class="stat-icon primary">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white">
+                            <circle cx="12" cy="8" r="5" stroke-width="2"/>
+                            <path d="M3 21c0-4 4-7 9-7s9 3 9 7" stroke-width="2"/>
+                        </svg>
+                    </div>
+                    <div class="stat-content">
+                        <p class="stat-label">Active Accounts</p>
+                        <h2 class="stat-number" id="active-accounts">0</h2>
+                        <p class="stat-sub" id="total-accounts">of 100 accounts</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- QUICK ACTIONS -->
+    <section class="quick-actions">
+        <div class="container">
+            <div class="action-buttons">
+                <button class="btn-primary" id="start-all">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M5 3l12 7-12 7V3z"/>
+                    </svg>
+                    <span>Start All</span>
+                </button>
+                <button class="btn-secondary" id="pause-all">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+                        <path d="M6 3h3v14H6zM11 3h3v14h-3z"/>
+                    </svg>
+                    <span>Pause All</span>
+                </button>
+                <button class="btn-secondary" id="export-stats">
+                    <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+                        <path d="M7 10l3 3m0 0l3-3m-3 3V3M3 17h14" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                    <span>Export</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- DEVICES SECTION -->
+    <section class="devices-section">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h3 class="section-title">Devices</h3>
+                    <p class="section-subtitle" id="devices-count">0 devices connected</p>
+                </div>
+            </div>
+
+            <div class="devices-grid" id="devices-grid">
+                <!-- Device cards will be dynamically generated -->
+                <div class="loading-skeleton">
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                    <div class="skeleton-card"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- LIVE UPLOADS SECTION -->
+    <section class="live-uploads-section">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h3 class="section-title">Live Uploads</h3>
+                    <p class="section-subtitle" id="live-uploads-count">0 videos uploading</p>
+                </div>
+            </div>
+
+            <div class="uploads-list" id="live-uploads">
+                <div class="empty-state">
+                    <svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor" opacity="0.3">
+                        <path d="M16 32h32M32 16v32" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                    <p>No active uploads</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ACCOUNTS SECTION -->
+    <section class="accounts-section">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h3 class="section-title">Accounts</h3>
+                </div>
+                <div class="header-actions">
+                    <input type="text" class="search-input" id="account-search" placeholder="Search accounts...">
+                    <select class="filter-select" id="account-filter">
+                        <option value="all">All Status</option>
+                        <option value="active">Active</option>
+                        <option value="idle">Idle</option>
+                        <option value="uploading">Uploading</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="accounts-table glass-card">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Account</th>
+                            <th>Device</th>
+                            <th>Status</th>
+                            <th>Today</th>
+                            <th>Total</th>
+                            <th>Last Upload</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody id="accounts-tbody">
+                        <tr class="loading-row">
+                            <td colspan="7" style="text-align: center; padding: 40px;">
+                                <div class="spinner"></div>
+                                <p style="margin-top: 16px; color: var(--color-text-secondary);">Loading accounts...</p>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pagination" id="pagination">
+                <button class="page-btn" data-page="prev">←</button>
+                <button class="page-btn active" data-page="1">1</button>
+                <button class="page-btn" data-page="next">→</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- ANALYTICS SECTION -->
+    <section class="analytics-section">
+        <div class="container">
+            <div class="section-header">
+                <div>
+                    <h3 class="section-title">Analytics</h3>
+                </div>
+                <div class="time-filter">
+                    <button class="time-btn" data-period="day">Day</button>
+                    <button class="time-btn active" data-period="week">Week</button>
+                    <button class="time-btn" data-period="month">Month</button>
+                </div>
+            </div>
+
+            <div class="charts-grid">
+                <div class="chart-card glass-card">
+                    <h4 class="chart-title">Upload Trends</h4>
+                    <canvas id="upload-chart"></canvas>
+                </div>
+
+                <div class="chart-card glass-card">
+                    <h4 class="chart-title">Device Performance</h4>
+                    <canvas id="device-chart"></canvas>
+                </div>
+
+                <div class="chart-card glass-card">
+                    <h4 class="chart-title">Success Rate</h4>
+                    <canvas id="success-chart"></canvas>
+                </div>
+
+                <div class="chart-card glass-card">
+                    <h4 class="chart-title">Peak Hours</h4>
+                    <canvas id="hours-chart"></canvas>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- TOAST NOTIFICATIONS -->
+    <div class="toast-container" id="toast-container"></div>
+
+    <!-- FOOTER -->
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2024 TikTok Automation System | Built with ❤️</p>
+        </div>
+    </footer>
+
+    <script src="/static/js/dashboard.js"></script>
+</body>
+</html>
