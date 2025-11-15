@@ -1,0 +1,77 @@
+# TikTok Automation - Git Ignore File
+# ====================================
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# Virtual environments
+venv/
+ENV/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# Logs
+logs/
+*.log
+
+# Videos (don't commit large video files)
+videos/*.mp4
+videos/*.mov
+videos/*.avi
+videos/*.mkv
+# Keep folder structure
+!videos/.gitkeep
+
+# Data files
+data/upload_history.json
+data/*.csv
+# Keep example CSV
+!data/upload_queue.csv
+
+# Screenshots
+*.png
+*.jpg
+*.jpeg
+
+# Temporary files
+*.tmp
+temp/
+tmp/
+
+# Credentials (if any)
+credentials.json
+secrets.json
+.env
+
+# OS
+Thumbs.db
+.DS_Store
